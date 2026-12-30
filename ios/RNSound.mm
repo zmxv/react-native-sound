@@ -29,18 +29,19 @@ RCT_EXPORT_MODULE()
     
     AVAudioSessionRouteChangeReason routeChangeReason =
         (AVAudioSessionRouteChangeReason)[userInfo[@"AVAudioSessionRouteChangeReasonKey"] longValue];
-    AVAudioSessionInterruptionType interruptionType =
-        (AVAudioSessionInterruptionType)[userInfo[@"AVAudioSessionInterruptionTypeKey"] longValue];
+    NSNumber *interruptionType =
+        [notification.name isEqualToString:AVAudioSessionInterruptionNotification]
+            ? userInfo[AVAudioSessionInterruptionTypeKey] : nil;
     
     AVAudioPlayer *player = [self playerForKey:self._key];
     
-    if (interruptionType == AVAudioSessionInterruptionTypeEnded && player) {
+    if ([interruptionType isEqual:@(AVAudioSessionInterruptionTypeEnded)] && player) {
         [player play];
         [self setOnPlay:YES forPlayerKey:self._key];
     } else if (routeChangeReason == AVAudioSessionRouteChangeReasonOldDeviceUnavailable && player) {
         [player pause];
         [self setOnPlay:NO forPlayerKey:self._key];
-    } else if (interruptionType == AVAudioSessionInterruptionTypeBegan && player) {
+    } else if ([interruptionType isEqual:@(AVAudioSessionInterruptionTypeBegan)] && player) {
         [player pause];
         [self setOnPlay:NO forPlayerKey:self._key];
     }
